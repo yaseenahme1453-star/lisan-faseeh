@@ -1,0 +1,20 @@
+{
+  "name": "اللسان الفصيح — تطبيق الآجرومية التفاعلي",
+  "short_name": "اللسان الفصيح",
+  "description": "تطبيق تفاعلي لتعلّم متن الآجرومية والإعراب باللمس والنطق بلا لحن.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "theme_color": "#084538",
+  "background_color": "#f8f3e7",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23084538'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='260'%3E%F0%9F%93%96%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
