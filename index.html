@@ -382,6 +382,48 @@ body.dark .end-hl{color:#1b2430;background:#f8d468}
 .act-btn.del{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
 .add-tabs{display:flex;gap:6px;margin-bottom:10px}
 .created-box{background:var(--q-s);border:1.5px solid var(--q);border-radius:14px;padding:12px;margin-top:10px}
+/* ===== لوحة الأستاذ: الشاشة الرئيسية وبطاقات الطلاب ===== */
+.t-sub{display:none}.t-sub.on{display:block}
+.t-topbar{top:8px}
+.t-hub{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.t-hub-card{min-height:165px;background:var(--paper);border:2px solid var(--line);border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 8px;box-shadow:var(--sh);text-align:center}
+.t-hub-card:hover,.t-hub-card:focus-visible{border-color:var(--q)}
+.t-hub-ic{font-size:2.6rem;line-height:1}
+.t-hub-card b{font-family:"Cairo",sans-serif;font-size:1.15rem;color:var(--q)}
+.t-hub-card small{font-size:.8rem;color:var(--mute);line-height:1.5}
+.sfilters{display:flex;gap:6px;flex-wrap:wrap}
+.sfilters .fbtn{min-height:38px}
+.t-wide{width:100%;min-height:46px;margin-top:10px;justify-content:center;font-size:.86rem}
+.t-add{margin-top:10px;border:1.5px dashed var(--line);border-radius:14px;padding:8px 12px;background:var(--bg)}
+.t-add summary{cursor:pointer;font-family:"Cairo",sans-serif;font-weight:800;color:var(--q);padding:6px 0;min-height:32px}
+.t-add[open] summary{margin-bottom:8px}
+.scard-list{display:flex;flex-direction:column;gap:12px;margin:12px 0}
+.scard{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:var(--sh)}
+.scard.off{opacity:.78;border-style:dashed}
+.scard-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.scard-name{font-family:"Cairo",sans-serif;font-weight:800;font-size:1.02rem;color:var(--ink)}
+.scard-sub{font-size:.78rem;color:var(--mute);margin-top:2px}
+.scard-note{font-size:.78rem;margin-top:6px;padding:6px 10px;border-radius:10px;background:var(--bg);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-badge.never{background:#fef3c7;color:#92400e}
+.scard-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.scard-kpis div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 2px;text-align:center}
+.scard-kpis b{display:block;font-family:"Cairo",sans-serif;font-size:.92rem;color:var(--q)}
+.scard-kpis small{font-size:.68rem;color:var(--mute)}
+.scard-kpis .of{font-size:.64rem;color:var(--mute);font-weight:700}
+.scard-wa{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.scard-wa .lbl{font-size:.78rem;font-weight:800;color:#15803d}
+.scard-wa .act-btn{min-height:36px;flex:1}
+.scard-more{margin-top:10px;border-top:1px dashed var(--line);padding-top:6px}
+.scard-more summary{cursor:pointer;font-size:.8rem;color:var(--mute);min-height:30px;padding:4px 0}
+.scard-bars{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:8px 0}
+.sbar-it{font-size:.74rem}
+.sbar-it .t{display:flex;justify-content:space-between;gap:4px;color:var(--mute)}
+.sbar-it .t b{color:var(--ink);direction:ltr}
+.sbar-tr{height:7px;background:var(--bg);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:3px}
+.sbar-tr i{display:block;height:100%;background:var(--q);border-radius:99px}
+.scard-exs{font-size:.78rem;color:var(--ink);background:var(--bg);border-radius:10px;padding:6px 10px;margin:6px 0}
+.scard-rem{width:100%;min-height:44px;margin:8px 0 6px;background:#15803d;color:#fff;border:0;justify-content:center}
+.scard-adm .act-btn{min-height:34px}
 .t-banner{background:linear-gradient(90deg,#b47b1e,#d99b26);color:#2b1e00;padding:7px 14px;font-size:.82rem;font-weight:700;display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .t-banner.on{display:flex}
 
@@ -488,6 +530,7 @@ body.dark .end-hl{color:#1b2430;background:#f8d468}
      <button class="btn gold sm" id="btnReviewAsStudent">🎓 المراجعة كطالب</button>
      <button class="btn s sm" id="btnRefreshDash">🔄 تحديث البيانات</button>
      <button class="btn s sm" id="btnTeacherSettings">⚙️ إعدادات الرابط والرقم السري</button>
+     <button class="btn s sm" id="btnEnableNotifs" type="button">🔔 إشعارات المتصفح</button>
     </div>
     <button class="btn no sm" id="btnTeacherLogout">🚪 خروج</button>
    </div>
@@ -496,18 +539,46 @@ body.dark .end-hl{color:#1b2430;background:#f8d468}
 
  <main class="wrap">
   <div class="pin-warn" id="teacherPinWarn"><span>⚠️ غيّر الرقم السري الافتراضي الآن</span><button class="btn gold sm" id="btnWarnSettings" type="button">⚙️ فتح الإعدادات</button></div>
-  <div class="sec">
-   <div class="kpi-grid">
-    <div class="kpi"><div class="v" id="tkTotal">0</div><div class="l">إجمالي الطلاب</div></div>
-    <div class="kpi"><div class="v" id="tkActive">0</div><div class="l">طلاب دخلوا وراجعوا</div></div>
-    <div class="kpi"><div class="v" id="tkAvgXP">0</div><div class="l">متوسط النقاط XP</div></div>
-    <div class="kpi"><div class="v" id="tkMistakes">0</div><div class="l">أخطاء مرصودة</div></div>
+
+  <!-- ===== الشاشة الرئيسية للأستاذ ===== -->
+  <div class="t-sub on" id="tHomeHub">
+   <div class="t-hub">
+    <button class="t-hub-card" id="btnTOpenStudents" type="button">
+     <span class="t-hub-ic">👥</span><b>الطلاب</b><small id="tHubStudents">—</small>
+    </button>
+    <button class="t-hub-card" id="btnTOpenExams" type="button">
+     <span class="t-hub-ic">📝</span><b>الامتحانات</b><small id="tHubExams">—</small>
+    </button>
+   </div>
+   <div class="sec">
+    <div class="kpi-grid">
+     <div class="kpi"><div class="v" id="tkTotal">0</div><div class="l">إجمالي الطلاب</div></div>
+     <div class="kpi"><div class="v" id="tkActive">0</div><div class="l">طلاب دخلوا وراجعوا</div></div>
+     <div class="kpi"><div class="v" id="tkAvgXP" style="direction:ltr;font-size:1.2rem;white-space:nowrap">0 / 1500</div><div class="l">متوسط النقاط</div></div>
+     <div class="kpi"><div class="v" id="tkMistakes">0</div><div class="l">أخطاء مرصودة</div></div>
+    </div>
    </div>
   </div>
 
-  <!-- إضافة طالب فردي أو جماعي -->
-  <div class="sec">
-   <div class="sec-hd"><span class="ic">➕</span><h2>استحداثُ حساباتِ الطلابِ وأرقامِهم السريةِ</h2></div>
+  <!-- ===== شاشة الطلاب ===== -->
+  <div class="t-sub" id="tStudentsView">
+   <div class="sub-topbar t-topbar"><button class="back-btn" id="btnTBackFromStudents" type="button">→ رجوع</button><span class="sub-bc">لوحة الأستاذ › الطلاب</span></div>
+   <div class="sec">
+    <div class="sfilters" id="tStatusFilters">
+     <button class="fbtn on" type="button" data-sf="all">الكل (<span>0</span>)</button>
+     <button class="fbtn" type="button" data-sf="active">نشط (<span>0</span>)</button>
+     <button class="fbtn" type="button" data-sf="never">لم يدخلوا (<span>0</span>)</button>
+     <button class="fbtn" type="button" data-sf="off">موقوف (<span>0</span>)</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
+    <input type="search" id="tSearch" class="search-box" placeholder="🔍 ابحث باسم الطالب أو الكود..." style="flex:1;min-width:180px;margin:0">
+    <select id="tGroupFilter" style="padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:.88rem">
+     <option value="">كل المجموعات</option>
+    </select>
+    </div>
+    <button class="btn s t-wide" id="btnCopyInactive" type="button">📋 نسخ أسماء من لم يستعملوا التطبيق <span style="white-space:nowrap">(<span id="tInactiveCnt">0</span>)</span></button>
+    <details class="t-add" id="tAddStudentsBox">
+     <summary>➕ إضافة طلاب جدد (طالب واحد أو دفعة واحدة)</summary>
    <div class="add-tabs">
     <button class="fbtn on" id="tabAddOne">👤 إضافة طالب واحد</button>
     <button class="fbtn" id="tabAddBulk">👥 إضافة قائمة طلاب دفعة واحدة</button>
@@ -526,19 +597,14 @@ body.dark .end-hl{color:#1b2430;background:#f8d468}
     <button class="btn pri" id="btnAddBulk" style="margin-top:10px">✨ إنشاء جميع الحسابات دفعة واحدة</button>
    </div>
    <div id="createdOut"></div>
-  </div>
-
-
-
-  <!-- تنبيهات دخول الطلاب ونتائجهم -->
-  <div class="sec">
-   <div class="sec-hd" style="justify-content:space-between;flex-wrap:wrap">
-    <div style="display:flex;align-items:center;gap:10px"><span class="ic">🔔</span><h2>تنبيهاتُ دخولِ الطلابِ ونتائجِهم</h2></div>
-    <button class="btn s sm" id="btnEnableNotifs" type="button">🔔 تفعيل إشعارات المتصفح</button>
+    </details>
    </div>
-   <div id="teacherNotifsBox"><p class="hint">ستظهر هنا إشعارات دخول الطلاب ونتائج اختباراتهم.</p></div>
+   <div class="scard-list" id="tStudentsBody"></div>
   </div>
 
+  <!-- ===== شاشة الامتحانات ===== -->
+  <div class="t-sub" id="tExamsView">
+   <div class="sub-topbar t-topbar"><button class="back-btn" id="btnTBackFromExams" type="button">→ رجوع</button><span class="sub-bc">لوحة الأستاذ › الامتحانات</span></div>
   <!-- استحداث اختبار جديد للأستاذ -->
   <div class="sec">
    <div class="sec-hd"><span class="ic">📝</span><h2>استحداثُ اختبارٍ جديدٍ للطلابِ</h2></div>
@@ -579,28 +645,7 @@ body.dark .end-hl{color:#1b2430;background:#f8d468}
    <div class="sec-hd"><span class="ic">🚨</span><h2>أكثرُ ٥ مواطنِ لحنٍ شيوعًا بين طلابِكَ</h2></div>
    <div id="topMistakesBox"><p class="hint">ستظهر هنا تلقائيًا الجمل التي يكثر فيها خطأ الطلاب بمجرد بدء تدريباتهم.</p></div>
   </div>
-
-  <!-- جدول متابعة الطلاب -->
-  <div class="sec">
-   <div class="sec-hd"><span class="ic">📋</span><h2>جدولُ متابعةِ الطلابِ</h2></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-    <input type="search" id="tSearch" class="search-box" placeholder="🔍 ابحث باسم الطالب أو الكود..." style="flex:1;min-width:180px;margin:0">
-    <select id="tGroupFilter" style="padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:.88rem">
-     <option value="">كل المجموعات</option>
-    </select>
-   </div>
-   <div class="tbl-wrap">
-    <table class="ttbl">
-     <thead>
-      <tr>
-       <th>الكود</th><th>الاسم</th><th>الرقم السري</th><th>المجموعة</th><th>الحالة</th>
-       <th>آخر دخول</th><th>الأبواب (٢٦)</th><th>XP</th><th>🔥</th><th>النطق</th><th>الاختبارات (١–٨)</th><th>الأخطاء</th><th>إجراءات</th>
-      </tr>
-     </thead>
-     <tbody id="tStudentsBody"></tbody>
-    </table>
-   </div>
-  </div>
+ </div>
  </main>
 </div>
 
@@ -2974,7 +3019,7 @@ $('#btnEnableNotifs')?.addEventListener('click', () => {
 let dashData = { students: [], topMistakes: [], appUrl: '' };
 
 async function loadTeacherDashboard() {
- $('#tStudentsBody').innerHTML = '<tr><td colspan="13" style="text-align:center;padding:18px">⏳ جاري تحميل بيانات الطلاب...</td></tr>';
+ $('#tStudentsBody').innerHTML = '<p class="hint" style="text-align:center;padding:18px">⏳ جاري تحميل بيانات الطلاب...</p>';
  const r = await smartApi({ action: 'dashboard', tCode: session.code, tPin: session.pin });
  if (!r || !r.ok) { toast(r ? r.error : 'تعذّر تحميل اللوحة'); return; }
  dashData = r;
@@ -2988,7 +3033,7 @@ async function loadTeacherDashboard() {
  const totM = list.reduce((a, b) => a + (b.mistakes || 0), 0);
  $('#tkTotal').textContent = list.length;
  $('#tkActive').textContent = activeCnt;
- $('#tkAvgXP').textContent = avgXP;
+ $('#tkAvgXP').textContent = avgXP + ' / 1500';
  $('#tkMistakes').textContent = totM;
 
  // تحديث فلتر المجموعات
@@ -3006,57 +3051,174 @@ async function loadTeacherDashboard() {
  populateCeChapters(); renderCePublished(customExamsCache);
  renderTeacherNotifications(r.notifications || []);
  renderStudentsTable();
+ updateTeacherHub();
 }
 
+// ===== بطاقات الطلاب (واجهة الهاتف) =====
+const T_GROUPS = ['المقدّمات', 'المرفوعات', 'التوابع', 'المنصوبات', 'المخفوضات'];
+let tStatusFilter = 'all';
+function tEsc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function tStripTags(v) { return String(v == null ? '' : v).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(); }
+function tArDigits(n) { return String(n).replace(/\d/g, x => '٠١٢٣٤٥٦٧٨٩'[x]); }
+function formatLastLogin(v) {
+ const raw = String(v == null ? '' : v).trim();
+ if (!raw || /لم يدخل/.test(raw)) return 'لم يدخل بعد';
+ let d = null;
+ const m = raw.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+ if (m) d = new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
+ else { const t = Date.parse(raw); if (!isNaN(t)) d = new Date(t); }
+ if (!d || isNaN(d.getTime())) return raw;
+ const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+ let h = d.getHours(); const ap = h < 12 ? 'ص' : 'م'; h = h % 12 || 12;
+ return `${tArDigits(d.getDate())} ${months[d.getMonth()]}، ${tArDigits(h)}:${tArDigits(String(d.getMinutes()).padStart(2, '0'))} ${ap}`;
+}
+function tStatusOf(s) { if (s.status === 'موقوف') return 'off'; return (s.logins || 0) > 0 ? 'active' : 'never'; }
+function tMatnDone(s) {
+ if (Array.isArray(s.matnDone)) return s.matnDone;
+ if (s._state && Array.isArray(s._state.matnDone)) return s._state.matnDone;
+ return null;
+}
+function tMatnCount(s) {
+ const arr = tMatnDone(s);
+ if (arr) return arr.length;
+ return s.matnDoneCount != null ? Number(s.matnDoneCount) || 0 : 0;
+}
+function tExamSummary(s) {
+ const parts = [];
+ let done = 0;
+ (s.exams || []).forEach((v, i) => { if (v !== '' && v != null) { done++; parts.push(`${tArDigits(i + 1)}: ${v}`); } });
+ const ex68 = s.extraExams || (s._state && s._state.extraExamBest) || {};
+ [0, 1, 2].forEach(i => { const v = ex68[i]; if (v !== '' && v != null) { done++; parts.push(`${tArDigits(i + 6)}: ${v}`); } });
+ const spB = s.speedBest != null ? s.speedBest : (s._state && s._state.speedBest);
+ if (spB != null && spB !== '') parts.push(`⚡ ${spB}`);
+ return { done, text: parts.join(' • ') };
+}
+function tStudentNote(s) {
+ const list = (dashData.notifications || []);
+ const n = list.find(x => { const t = tStripTags(x.text); return (s.code && t.includes(s.code)) || (s.name && t.includes(s.name)); });
+ if (n) return `🔔 ${tStripTags(n.text)}${n.time ? ' — ' + formatLastLogin(n.time) : ''}`;
+ return (s.logins || 0) > 0 ? `🕒 آخر دخول: ${formatLastLogin(s.lastLogin)}` : '🕒 لم يدخل التطبيق بعد';
+}
+function tAppLink() { return (session && session.appUrl && session.appUrl.startsWith('http')) ? session.appUrl : '(ضع رابط التطبيق هنا)'; }
+function buildReminderMsg(st) {
+ const cnt = tMatnCount(st);
+ return `السلام عليكم يا ${st.name}،\nتذكيرٌ لطيف بمتابعة دروس «اللسان الفصيح — الآجرومية» 🌱\nأتممتَ ${cnt} من 26 بابًا حتى الآن.\nرابط التطبيق: ${tAppLink()}\nالكود: ${st.code}\nالرقم السري: ${st.pin}\nوِرْدُ اليوم 10 دقائق فقط — بارك الله فيك.`;
+}
+function buildResultMsg(st) {
+ const cnt = tMatnCount(st), ex = tExamSummary(st);
+ return `السلام عليكم يا ${st.name}،\nهذه نتيجتك في تطبيق «اللسان الفصيح — الآجرومية»:\n• الأبواب المنجزة: ${cnt} / 26 (${Math.round(cnt / 26 * 100)}%)\n• النقاط: ${st.xp || 0} / 1500\n• الاختبارات المنجزة: ${ex.done} / 8${ex.text ? ' (' + ex.text + ')' : ''}\n• أخطاء تنتظر المراجعة: ${st.mistakes || 0}\nبارك الله فيك، وإلى الأمام!`;
+}
+function tGroupBars(s) {
+ const arr = tMatnDone(s);
+ if (!arr) return '<p class="hint" style="margin:6px 0">تفاصيل الأبواب تظهر بعد مزامنة الطالب.</p>';
+ const done = new Set(arr);
+ const bar = (label, a, b) => `<div class="sbar-it"><div class="t"><span>${label}</span><b>${a}/${b}</b></div><div class="sbar-tr"><i style="width:${b ? Math.round(a / b * 100) : 0}%"></i></div></div>`;
+ const rows = T_GROUPS.map(g => {
+  const ch = AJRUMIYYA_CHAPTERS.filter(c => c.group === g);
+  return bar(g, ch.filter(c => done.has(c.id)).length, ch.length);
+ });
+ rows.push(bar('الاختبارات', tExamSummary(s).done, 8));
+ return `<div class="scard-bars">${rows.join('')}</div>`;
+}
 function renderStudentsTable() {
  const q = stripDiac(($('#tSearch').value || '').trim());
  const g = $('#tGroupFilter').value;
- const rows = (dashData.students || []).filter(s => {
+ const all = dashData.students || [];
+ const cnt = { all: all.length, active: 0, never: 0, off: 0 };
+ all.forEach(s => cnt[tStatusOf(s)]++);
+ document.querySelectorAll('#tStatusFilters [data-sf]').forEach(b => {
+  b.querySelector('span').textContent = cnt[b.dataset.sf];
+  b.classList.toggle('on', b.dataset.sf === tStatusFilter);
+ });
+ if ($('#tInactiveCnt')) $('#tInactiveCnt').textContent = cnt.never;
+ const rows = all.filter(s => {
+  if (tStatusFilter !== 'all' && tStatusOf(s) !== tStatusFilter) return false;
   if (g && (s.group || 'عام') !== g) return false;
   if (q && !stripDiac(s.name + ' ' + s.code).includes(q)) return false;
   return true;
  });
  if (!rows.length) {
-  $('#tStudentsBody').innerHTML = '<tr><td colspan="13" style="text-align:center;padding:18px" class="hint">لا يوجد طلاب بعد — أضف أول طالب من الأعلى ⬆️</td></tr>';
+  $('#tStudentsBody').innerHTML = `<p class="hint" style="text-align:center;padding:18px">${all.length ? 'لا يوجد طلاب يطابقون هذا البحث.' : 'لا يوجد طلاب بعد — أضف أول طالب من «إضافة طلاب جدد» ⬆️'}</p>`;
   return;
  }
+ const BADGE = { active: ['on', 'نشط'], never: ['never', 'لم يدخل بعد'], off: ['off', 'موقوف'] };
  $('#tStudentsBody').innerHTML = rows.map(s => {
-  const ex15 = (s.exams || []).map((v, i) => v !== '' && v != null ? `${i + 1}:${v}` : '').filter(Boolean);
-  const ex68Obj = s.extraExams || (s._state && s._state.extraExamBest) || {};
-  const ex68 = [0, 1, 2].map(i => ex68Obj[i] != null && ex68Obj[i] !== '' ? `${i + 6}:${ex68Obj[i]}` : '').filter(Boolean);
-  const spB = s.speedBest != null ? s.speedBest : (s._state && s._state.speedBest);
-  if (spB != null) ex68.push(`⚡${spB}`);
-  const exStr = ex15.concat(ex68).join(' | ') || '—';
-  const isOn = s.status !== 'موقوف';
-  return `<tr>
-   <td style="direction:ltr;font-weight:700">${s.code}</td>
-   <td><b>${s.name}</b></td>
-   <td style="direction:ltr;font-family:monospace;font-weight:700">${s.pin}</td>
-   <td>${s.group || 'عام'}</td>
-   <td><span class="st-badge ${isOn ? 'on' : 'off'}">${s.status || 'نشط'}</span></td>
-   <td>${s.lastLogin || 'لم يدخل بعد'}</td>
-   <td><b>${s.matnDoneCount != null ? s.matnDoneCount : (s._state && Array.isArray(s._state.matnDone) ? s._state.matnDone.length : 0)} / 26</b></td>
-   <td><b>${s.xp || 0}</b></td>
-   <td>${s.streak || 0}</td>
-   <td>${s.oral || 0}</td>
-   <td style="font-size:.74rem">${exStr}</td>
-   <td>${s.mistakes || 0}</td>
-   <td><div class="act-row">
-    <button class="act-btn" data-ms="${s.code}">📌 الأخطاء</button>
-    <button class="act-btn wa" data-wa="${s.code}">📋 واتساب</button>
-    <button class="act-btn" data-rp="${s.code}">🔑 رقم جديد</button>
-    <button class="act-btn" data-tg="${s.code}">${isOn ? '⏸️ إيقاف' : '▶️ تفعيل'}</button>
-    <button class="act-btn del" data-dl="${s.code}">🗑️</button>
-   </div></td>
-  </tr>`;
+  const stt = tStatusOf(s), bd = BADGE[stt];
+  const matnCnt = tMatnCount(s), ex = tExamSummary(s);
+  const code = tEsc(s.code);
+  return `<div class="scard ${stt === 'off' ? 'off' : ''}">
+   <div class="scard-hd">
+    <div style="min-width:0">
+     <div class="scard-name">${tEsc(s.name)}</div>
+     <div class="scard-sub">كود: <b style="direction:ltr;display:inline-block">${code}</b> • ${tEsc(s.group || 'عام')} • دخول: ${s.logins || 0}</div>
+    </div>
+    <span class="st-badge ${bd[0]}">${bd[1]}</span>
+   </div>
+   <div class="scard-note">${tEsc(tStudentNote(s))}</div>
+   <div class="scard-kpis">
+    <div><b style="direction:ltr;white-space:nowrap">${s.xp || 0}<span class="of"> / 1500</span></b><small>النقاط</small></div>
+    <div><b>${Math.round((matnCnt / 26) * 100)}%</b><small>الإتقان</small></div>
+    <div><b style="direction:ltr">${matnCnt}/26</b><small>الأبواب</small></div>
+    <div><b>${s.mistakes || 0}</b><small>الأخطاء</small></div>
+   </div>
+   <div class="scard-wa">
+    <span class="lbl">واتساب:</span>
+    <button class="act-btn wa" type="button" data-warem="${code}">⏰ تذكير</button>
+    <button class="act-btn wa" type="button" data-wares="${code}">📊 النتيجة</button>
+    <button class="act-btn wa" type="button" data-wa="${code}">🔑 بيانات الدخول</button>
+   </div>
+   <details class="scard-more">
+    <summary>▾ اضغط لعرض الأبواب ورسالة التذكير والإجراءات</summary>
+    <div class="hint" style="margin:6px 0">آخر دخول: ${tEsc(formatLastLogin(s.lastLogin))} • الرقم السري: <b style="direction:ltr;display:inline-block;font-family:monospace">${tEsc(s.pin)}</b></div>
+    ${tGroupBars(s)}
+    ${ex.text ? `<div class="scard-exs">📝 درجات الاختبارات: ${tEsc(ex.text)}</div>` : ''}
+    <button class="btn scard-rem" type="button" data-warem="${code}">📋 نسخ رسالة تذكير للطالب (مع رقمه السري)</button>
+    <div class="act-row scard-adm">
+     <button class="act-btn" type="button" data-ms="${code}">📌 الأخطاء</button>
+     <button class="act-btn" type="button" data-rp="${code}">🔑 رقم جديد</button>
+     <button class="act-btn" type="button" data-tg="${code}">${stt === 'off' ? '▶️ تفعيل' : '⏸️ إيقاف'}</button>
+     <button class="act-btn del" type="button" data-dl="${code}">🗑️</button>
+    </div>
+   </details>
+  </div>`;
  }).join('');
 }
+
+function updateTeacherHub() {
+ const list = dashData.students || [];
+ const active = list.filter(s => tStatusOf(s) === 'active').length;
+ if ($('#tHubStudents')) $('#tHubStudents').textContent = `${list.length} طالبًا • ${active} نشطًا`;
+ const basic = (typeof EXAMS !== 'undefined' ? EXAMS.length : 0) + (typeof EXTRA_EXAMS !== 'undefined' ? EXTRA_EXAMS.length : 0);
+ const custom = (typeof customExamsCache !== 'undefined' && customExamsCache) ? customExamsCache.length : 0;
+ if ($('#tHubExams')) $('#tHubExams').textContent = `${custom} مخصّصًا • ${basic} أساسية`;
+}
+function showTeacherSub(id) {
+ ['tHomeHub', 'tStudentsView', 'tExamsView'].forEach(x => $('#' + x)?.classList.toggle('on', x === id));
+ window.scrollTo(0, 0);
+}
+$('#btnTOpenStudents').addEventListener('click', () => showTeacherSub('tStudentsView'));
+$('#btnTOpenExams').addEventListener('click', () => showTeacherSub('tExamsView'));
+$('#btnTBackFromStudents').addEventListener('click', () => showTeacherSub('tHomeHub'));
+$('#btnTBackFromExams').addEventListener('click', () => showTeacherSub('tHomeHub'));
+$('#tStatusFilters').addEventListener('click', e => {
+ const b = e.target.closest('[data-sf]'); if (!b) return;
+ tStatusFilter = b.dataset.sf; renderStudentsTable();
+});
+$('#btnCopyInactive').addEventListener('click', () => {
+ const list = (dashData.students || []).filter(s => tStatusOf(s) === 'never');
+ if (!list.length) { toast('كل الطلاب استعملوا التطبيق 👏'); return; }
+ copyTextSafe(`لم يستعملوا تطبيق «اللسان الفصيح» بعد (${list.length}):\n` + list.map((s, i) => `${i + 1}. ${s.name} — ${s.code}`).join('\n'));
+});
 
 $('#tSearch').addEventListener('input', renderStudentsTable);
 $('#tGroupFilter').addEventListener('change', renderStudentsTable);
 
 // إجراءات صفوف الطلاب
 $('#tStudentsBody').addEventListener('click', async e => {
+ const wrem = e.target.closest('[data-warem]');
+ if (wrem) { const st = (dashData.students || []).find(x => x.code === wrem.dataset.warem); if (st) copyTextSafe(buildReminderMsg(st)); return; }
+ const wres = e.target.closest('[data-wares]');
+ if (wres) { const st = (dashData.students || []).find(x => x.code === wres.dataset.wares); if (st) copyTextSafe(buildResultMsg(st)); return; }
  const ms = e.target.closest('[data-ms]');
  if (ms) {
   const st = (dashData.students || []).find(x => x.code === ms.dataset.ms);
@@ -3248,6 +3410,7 @@ function renderCeDraft() {
 
 function renderCePublished(list) {
  const box = $('#cePublishedList');
+ if (typeof updateTeacherHub === 'function') updateTeacherHub();
  if (!box) return;
  const arr = list || customExamsCache || [];
  if (!arr.length) { box.innerHTML = ''; return; }
