@@ -252,6 +252,13 @@ body.dark .end-hl{color:#1b2430;background:#f8d468}
 .nav button{border:0;background:none;padding:6px 2px 5px;font-size:.68rem;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--mute)}
 .nav button span{font-size:1.2rem;line-height:1.2}
 .nav button[aria-selected=true]{color:var(--q);font-weight:700}
+.nav{grid-template-columns:repeat(5,1fr)}.nav button{position:relative}
+.nav-badge{display:none;position:absolute;top:4px;inset-inline-start:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#dc2626;color:#fff;font-size:.66rem;font-weight:800;align-items:center;justify-content:center;line-height:1}
+.tch-card{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0}
+.tch-card.new{border-color:var(--gold);background:var(--gold-s)}
+.tch-meta{font-size:.76rem;color:var(--mute);margin-top:3px}
+.tch-msg{white-space:pre-wrap;line-height:1.9;font-size:.95rem}
+.wa-go{background:#16a34a;color:#fff;border:0;width:100%;min-height:48px;justify-content:center;font-size:1rem}
 
 /* ===== V2: المسار التصاعدي + مختبر فك الاشتباك + ديوان الخطب ===== */
 .mode-switch{display:flex;gap:6px;flex-wrap:wrap;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:6px;margin-bottom:14px;box-shadow:0 3px 10px rgba(0,0,0,.04)}
@@ -549,6 +556,9 @@ body.dark .end-hl{color:#1b2430;background:#f8d468}
     <button class="t-hub-card" id="btnTOpenExams" type="button">
      <span class="t-hub-ic">📝</span><b>الامتحانات</b><small id="tHubExams">—</small>
     </button>
+    <button class="t-hub-card" id="btnTOpenMsgs" type="button" style="grid-column:1/-1;min-height:110px">
+     <span class="t-hub-ic">📣</span><b>رسائل للطلاب</b><small id="tHubMsgs">تظهر لهم في تبويب «المعلم»</small>
+    </button>
    </div>
    <div class="sec">
     <div class="kpi-grid">
@@ -600,6 +610,21 @@ body.dark .end-hl{color:#1b2430;background:#f8d468}
     </details>
    </div>
    <div class="scard-list" id="tStudentsBody"></div>
+  </div>
+
+  <!-- ===== شاشة رسائل المعلم ===== -->
+  <div class="t-sub" id="tMsgsView">
+   <div class="sub-topbar t-topbar"><button class="back-btn" id="btnTBackFromMsgs" type="button">→ رجوع</button><span class="sub-bc">لوحة الأستاذ › رسائل للطلاب</span></div>
+   <div class="sec">
+    <div class="sec-hd"><span class="ic">📣</span><h2>رسالةٌ أو توجيهٌ جديد</h2></div>
+    <div class="fld" style="margin:0 0 8px"><label>نص الرسالة *</label><textarea id="tmText" rows="4" placeholder="مثال: راجعوا باب الفاعل قبل اختبار الخميس، وركّزوا على جداول الضمائر."></textarea></div>
+    <div class="fld" style="margin:0"><label>المجموعة المستهدفة</label><input id="tmGroup" type="text" placeholder="اتركه فارغًا لكل الطلاب"></div>
+    <button class="btn pri" id="btnTmSend" type="button" style="margin-top:10px;width:100%;min-height:46px">📣 نشر الرسالة في تبويب «المعلم»</button>
+   </div>
+   <div class="sec">
+    <div class="sec-hd"><span class="ic">🗂️</span><h2>الرسائل المنشورة</h2></div>
+    <div id="tmList"></div>
+   </div>
   </div>
 
   <!-- ===== شاشة الامتحانات ===== -->
@@ -942,6 +967,18 @@ body.dark .end-hl{color:#1b2430;background:#f8d468}
   </div>
  </section>
 
+ <!-- ================= ٥. المعلم ================= -->
+ <section class="view" id="v-teacher">
+  <div class="sec">
+   <div class="sec-hd"><span class="ic">📝</span><h2>اختباراتٌ من المعلم</h2></div>
+   <div id="tchExamList"></div>
+  </div>
+  <div class="sec">
+   <div class="sec-hd"><span class="ic">📣</span><h2>رسائلُ المعلمِ وتوجيهاتُه</h2></div>
+   <div id="tchMsgList"></div>
+  </div>
+ </section>
+
 </main>
 
 <nav class="nav" role="tablist">
@@ -960,6 +997,10 @@ body.dark .end-hl{color:#1b2430;background:#f8d468}
  <button role="tab" data-v="library" aria-selected="false">
   <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
   المكتبة
+ </button>
+ <button role="tab" data-v="teacher" aria-selected="false">
+  <svg viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+  المعلم<span class="nav-badge" id="tchBadge"></span>
  </button>
 </nav>
 
@@ -2320,6 +2361,56 @@ function getNextChapter() {
 }
 
 
+// ===== تبويب «المعلم» عند الطالب: اختباراته ورسائله =====
+var teacherMsgsCache = store.get('teacher_msgs_cache', []);
+function tchVisible(x) { return !(x && x.group && session && session.group && x.group !== session.group); }
+function tchSeenKey() { return 'seen_tmsgs_' + (session ? session.code : ''); }
+function tchUnread() { const seen = store.get(tchSeenKey(), []); return (teacherMsgsCache || []).filter(m => tchVisible(m) && !seen.includes(m.id)); }
+function tchPendingExams() { return (customExamsCache || []).filter(ce => tchVisible(ce) && !(ce.deadline && new Date() > new Date(ce.deadline)) && (state.customExamBest || {})[ce.id] == null); }
+function updateTchBadge() {
+ const b = $('#tchBadge'); if (!b) return;
+ const n = session ? tchUnread().length + tchPendingExams().length : 0;
+ b.textContent = n; b.style.display = n ? 'flex' : 'none';
+}
+function renderTeacherTab() {
+ const exs = (customExamsCache || []).filter(tchVisible);
+ const best = state.customExamBest || {};
+ $('#tchExamList').innerHTML = exs.length ? exs.map(ce => {
+  const done = best[ce.id] != null, over = ce.deadline && new Date() > new Date(ce.deadline);
+  const meta = `${(ce.q || []).length} أسئلة${ce.durationMin ? ' • ⏱️ ' + ce.durationMin + ' دقيقة' : ''}${ce.deadline ? ' • متاح حتى ' + formatLastLogin(ce.deadline) : ''}`;
+  const act = done ? `<span class="st-badge on">✅ درجتك: ${best[ce.id]}</span>` : over ? '<span class="st-badge off">⛔ انتهى الموعد</span>' : `<button class="btn pri sm" type="button" data-ce-start="${tEsc(ce.id)}">▶ ابدأ الاختبار</button>`;
+  return `<div class="tch-card ${!done && !over ? 'new' : ''}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><div><b>${tEsc(ce.title)}</b><div class="tch-meta">${meta}</div></div>${act}</div></div>`;
+ }).join('') : '<p class="hint">لا توجد اختبارات من المعلم حاليًا.</p>';
+ const seen = store.get(tchSeenKey(), []);
+ const msgs = (teacherMsgsCache || []).filter(tchVisible);
+ $('#tchMsgList').innerHTML = msgs.length ? msgs.map(m => `<div class="tch-card ${seen.includes(m.id) ? '' : 'new'}"><div class="tch-meta" style="margin:0 0 4px">${seen.includes(m.id) ? '' : '🆕 '}${tEsc(formatLastLogin(m.time))}</div><div class="tch-msg">${tEsc(m.text)}</div></div>`).join('') : '<p class="hint">لا توجد رسائل من المعلم بعد.</p>';
+ store.set(tchSeenKey(), [...new Set(seen.concat(msgs.map(m => m.id)))]);
+ updateTchBadge();
+}
+$('#tchExamList')?.addEventListener('click', e => {
+ const b = e.target.closest('[data-ce-start]'); if (!b) return;
+ const id = b.dataset.ceStart;
+ location.hash = '#/practice/exams';
+ setTimeout(() => startCustomExam(id), 80);
+});
+function refreshTeacherFeed() {
+ if (!session || $('#appShell').classList.contains('hide')) return;
+ smartApi({ action: 'get_custom_exams' }).then(r => {
+  if (!r || !r.ok) return;
+  if (r.teacherMsgs) { teacherMsgsCache = r.teacherMsgs; store.set('teacher_msgs_cache', teacherMsgsCache); }
+  if (r.customExams) { customExamsCache = r.customExams; store.set('custom_exams_cache', customExamsCache); renderGrids(); }
+  renderStudentExamAlert();
+  if ((location.hash || '').startsWith('#/teacher')) renderTeacherTab();
+  const un = tchUnread();
+  if (un.length && 'Notification' in window && Notification.permission === 'granted' && !sessionStorage.getItem('notified_' + un[0].id)) {
+   sessionStorage.setItem('notified_' + un[0].id, '1');
+   try { new Notification('اللسان الفصيح — رسالة من المعلم', { body: String(un[0].text).slice(0, 120) }); } catch (e) {}
+  }
+ }).catch(() => {});
+}
+setInterval(refreshTeacherFeed, 180000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshTeacherFeed(); });
+
 function renderStudentExamAlert() {
  const box = $('#studentExamAlert'); if (!box) return;
  const list = (typeof customExamsCache !== 'undefined' ? customExamsCache : []).filter(ce => {
@@ -2327,7 +2418,12 @@ function renderStudentExamAlert() {
   if (ce.deadline && new Date() > new Date(ce.deadline)) return false;
   return (state.customExamBest || {})[ce.id] == null;
  });
- if (!list.length) { box.innerHTML = ''; return; }
+ updateTchBadge();
+ if (!list.length) {
+  const un = tchUnread();
+  box.innerHTML = un.length ? `<div class="pin-warn on" style="background:linear-gradient(135deg,#e0f2fe,#bae6fd);border-color:#0284c7;color:#075985"><span>📣 لديك ${un.length} رسالة جديدة من المعلم</span><button class="btn pri sm" type="button" onclick="location.hash='#/teacher'">اقرأها</button></div>` : '';
+  return;
+ }
  const ce = list[0];
  box.innerHTML = `<div class="pin-warn on" style="background:linear-gradient(135deg,#fef3c7,#fde68a);border-color:#d97706;color:#78350f">
   <span>📢 اختبار جديد من أستاذك: <b>${ce.title}</b>${ce.durationMin ? ' (⏱️ ' + ce.durationMin + ' د)' : ''}</span>
@@ -2596,12 +2692,15 @@ function navigateToRoute() {
  let h = (location.hash || '#/home').replace(/^#/, '');
  if (!h.startsWith('/')) h = '/home';
  const parts = h.split('/').filter(Boolean);
- const tab = ['home', 'lessons', 'practice', 'library'].includes(parts[0]) ? parts[0] : (parts[0] === 'lesson' ? 'lessons' : 'home');
+ const tab = ['home', 'lessons', 'practice', 'library', 'teacher'].includes(parts[0]) ? parts[0] : (parts[0] === 'lesson' ? 'lessons' : 'home');
 
  $$('.nav button').forEach(x => x.setAttribute('aria-selected', x.dataset.v === tab));
  $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + tab));
+ if (typeof updateTchBadge === 'function') updateTchBadge();
 
- if (tab === 'home') {
+ if (tab === 'teacher') {
+  renderTeacherTab();
+ } else if (tab === 'home') {
   renderHomeProgress();
  } else if (tab === 'lessons') {
   if (parts[0] === 'lesson' && parts[1]) {
@@ -2878,9 +2977,11 @@ function localApiFallback(req) {
  if (act === 'save_custom_exam') { if (!localDemoDB.customExams) localDemoDB.customExams = []; localDemoDB.customExams.unshift(req.exam); store.set('local_demo_db', localDemoDB); return { ok: true, exam: req.exam }; }
  if (act === 'update_custom_exam') { const ex = (localDemoDB.customExams || []).find(x => x.id === req.examId); if (ex) { ex.durationMin = req.durationMin || 0; ex.deadline = req.deadline || ''; store.set('local_demo_db', localDemoDB); return { ok: true, exam: ex }; } return { ok: false }; }
  if (act === 'delete_custom_exam') { localDemoDB.customExams = (localDemoDB.customExams || []).filter(x => x.id !== req.examId); store.set('local_demo_db', localDemoDB); return { ok: true }; }
- if (act === 'get_custom_exams') { return { ok: true, customExams: localDemoDB.customExams || [] }; }
+ if (act === 'get_custom_exams') { return { ok: true, customExams: localDemoDB.customExams || [], teacherMsgs: localDemoDB.teacherMsgs || [] }; }
+ if (act === 'save_teacher_msg') { if (!localDemoDB.teacherMsgs) localDemoDB.teacherMsgs = []; localDemoDB.teacherMsgs.unshift(req.msg); store.set('local_demo_db', localDemoDB); return { ok: true, msg: req.msg }; }
+ if (act === 'delete_teacher_msg') { localDemoDB.teacherMsgs = (localDemoDB.teacherMsgs || []).filter(x => x.id !== req.msgId); store.set('local_demo_db', localDemoDB); return { ok: true }; }
  if (act === 'dashboard') {
-  return { ok: true, offlineMode: true, students: localDemoDB.students, topMistakes: localDemoDB.mistakes.slice(0, 5), customExams: localDemoDB.customExams || [], notifications: (localDemoDB.notifications || []).slice(0, 20), appUrl: localDemoDB.appUrl || '' };
+  return { ok: true, offlineMode: true, students: localDemoDB.students, topMistakes: localDemoDB.mistakes.slice(0, 5), customExams: localDemoDB.customExams || [], teacherMsgs: localDemoDB.teacherMsgs || [], notifications: (localDemoDB.notifications || []).slice(0, 20), appUrl: localDemoDB.appUrl || '' };
  }
  if (act === 'add_student') {
   const code = req.customCode || ('LF' + (101 + localDemoDB.students.length));
@@ -3052,6 +3153,8 @@ async function loadTeacherDashboard() {
  renderTeacherNotifications(r.notifications || []);
  renderStudentsTable();
  updateTeacherHub();
+ if (r.teacherMsgs) { teacherMsgsCache = r.teacherMsgs; store.set('teacher_msgs_cache', teacherMsgsCache); }
+ renderTmList();
 }
 
 // ===== بطاقات الطلاب (واجهة الهاتف) =====
@@ -3193,13 +3296,63 @@ function updateTeacherHub() {
  if ($('#tHubExams')) $('#tHubExams').textContent = `${custom} مخصّصًا • ${basic} أساسية`;
 }
 function showTeacherSub(id) {
- ['tHomeHub', 'tStudentsView', 'tExamsView'].forEach(x => $('#' + x)?.classList.toggle('on', x === id));
+ ['tHomeHub', 'tStudentsView', 'tExamsView', 'tMsgsView'].forEach(x => $('#' + x)?.classList.toggle('on', x === id));
  window.scrollTo(0, 0);
 }
 $('#btnTOpenStudents').addEventListener('click', () => showTeacherSub('tStudentsView'));
 $('#btnTOpenExams').addEventListener('click', () => showTeacherSub('tExamsView'));
 $('#btnTBackFromStudents').addEventListener('click', () => showTeacherSub('tHomeHub'));
 $('#btnTBackFromExams').addEventListener('click', () => showTeacherSub('tHomeHub'));
+$('#btnTOpenMsgs').addEventListener('click', () => { renderTmList(); showTeacherSub('tMsgsView'); });
+$('#btnTBackFromMsgs').addEventListener('click', () => showTeacherSub('tHomeHub'));
+
+// ===== إرسال مباشر إلى واتساب =====
+function tOpenWhatsApp(msg) { window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank'); }
+function tShareSheet(title, msg) {
+ openSheet(`<h3 style="margin:0 0 8px;color:var(--q);font-family:Cairo,sans-serif">${title}</h3>
+  <div class="box" style="white-space:pre-wrap;font-size:.86rem">${tEsc(msg)}</div>
+  <button class="btn wa-go" id="shWaGo" type="button">📲 إرسال عبر واتساب</button>
+  <div style="display:flex;gap:8px;justify-content:space-between;margin-top:8px"><button class="btn s sm" id="shCopy" type="button">📋 نسخ النص</button><button class="btn s sm" id="shClose" type="button">إغلاق</button></div>`);
+ $('#shWaGo').onclick = () => tOpenWhatsApp(msg);
+ $('#shCopy').onclick = () => copyTextSafe(msg);
+ $('#shClose').onclick = closeSheet;
+}
+function ceWaMsg(ex) {
+ return `📢 اختبار جديد من أستاذك في «اللسان الفصيح — الآجرومية»\nالعنوان: ${ex.title}\nعدد الأسئلة: ${(ex.q || []).length}${ex.durationMin ? '\nالمدة: ' + ex.durationMin + ' دقيقة' : ''}${ex.deadline ? '\nمتاح حتى: ' + formatLastLogin(ex.deadline) : ''}\nادخل التطبيق ثم افتح تبويب «المعلم»: ${tAppLink()}`;
+}
+function tmWaMsg(m) { return `📣 رسالة من أستاذك في «اللسان الفصيح — الآجرومية»:\n\n${m.text}\n\nافتح التطبيق: ${tAppLink()}`; }
+
+// ===== رسائل المعلم للطلاب =====
+function renderTmList() {
+ const list = (typeof teacherMsgsCache !== 'undefined' ? teacherMsgsCache : []) || [];
+ if ($('#tHubMsgs')) $('#tHubMsgs').textContent = list.length ? `${list.length} رسالة منشورة • تظهر في تبويب «المعلم»` : 'تظهر لهم في تبويب «المعلم»';
+ const box = $('#tmList'); if (!box) return;
+ box.innerHTML = list.length ? list.map(m => `<div class="tch-card"><div class="tch-meta" style="margin:0 0 4px">${tEsc(formatLastLogin(m.time))} • ${tEsc(m.group || 'كل الطلاب')}</div><div class="tch-msg">${tEsc(m.text)}</div>
+  <div class="act-row" style="margin-top:8px"><button class="act-btn wa" type="button" data-tmwa="${tEsc(m.id)}">📲 إرسال واتساب</button><button class="act-btn del" type="button" data-tmdel="${tEsc(m.id)}">🗑️ حذف</button></div></div>`).join('') : '<p class="hint">لم تنشر رسائل بعد.</p>';
+}
+$('#tmList').addEventListener('click', async e => {
+ const wa = e.target.closest('[data-tmwa]');
+ if (wa) { const m = teacherMsgsCache.find(x => x.id === wa.dataset.tmwa); if (m) tOpenWhatsApp(tmWaMsg(m)); return; }
+ const del = e.target.closest('[data-tmdel]');
+ if (del) {
+  const r = await smartApi({ action: 'delete_teacher_msg', tCode: session.code, tPin: session.pin, msgId: del.dataset.tmdel });
+  if (r && r.ok) { teacherMsgsCache = teacherMsgsCache.filter(x => x.id !== del.dataset.tmdel); store.set('teacher_msgs_cache', teacherMsgsCache); renderTmList(); toast('تم حذف الرسالة'); }
+  else toast('تعذّر الحذف');
+ }
+});
+$('#btnTmSend').addEventListener('click', async () => {
+ const text = $('#tmText').value.trim();
+ if (!text) { toast('اكتب نص الرسالة أولًا'); return; }
+ const d = new Date(), p2 = n => String(n).padStart(2, '0');
+ const msg = { id: 'tm_' + Date.now(), text, group: $('#tmGroup').value.trim(), time: `${d.getFullYear()}/${p2(d.getMonth() + 1)}/${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}` };
+ $('#btnTmSend').disabled = true;
+ const r = await smartApi({ action: 'save_teacher_msg', tCode: session.code, tPin: session.pin, msg });
+ $('#btnTmSend').disabled = false;
+ if (!r || !r.ok) { toast((r && r.error) || 'تعذّر نشر الرسالة'); return; }
+ if (!teacherMsgsCache.some(x => x.id === msg.id)) teacherMsgsCache.unshift(msg); store.set('teacher_msgs_cache', teacherMsgsCache);
+ $('#tmText').value = ''; renderTmList();
+ tShareSheet('✅ نُشرت الرسالة في تبويب «المعلم» — أرسلها أيضًا عبر واتساب', tmWaMsg(msg));
+});
 $('#tStatusFilters').addEventListener('click', e => {
  const b = e.target.closest('[data-sf]'); if (!b) return;
  tStatusFilter = b.dataset.sf; renderStudentsTable();
@@ -3325,7 +3478,7 @@ function enterAppUI(asTeacherReview = false) {
  if ($('#userBadge')) $('#userBadge').textContent = `👤 ${session.name}`;
  const saved = store.get('state_' + (session.role === 'teacher' ? '__teacher__' : session.code), null);
  if (saved) { state = Object.assign(state, saved); }
- migrateMatnProgress(); renderHeaderStats(); renderGrids(); renderCard(); navigateToRoute(); smartApi({ action: 'get_custom_exams' }).then(r => { if (r && r.ok && r.customExams) { customExamsCache = r.customExams; store.set('custom_exams_cache', customExamsCache); renderGrids(); renderStudentExamAlert(); } }).catch(() => {});
+ migrateMatnProgress(); renderHeaderStats(); renderGrids(); renderCard(); navigateToRoute(); smartApi({ action: 'get_custom_exams' }).then(r => { if (r && r.ok && r.teacherMsgs) { teacherMsgsCache = r.teacherMsgs; store.set('teacher_msgs_cache', teacherMsgsCache); updateTchBadge(); } if (r && r.ok && r.customExams) { customExamsCache = r.customExams; store.set('custom_exams_cache', customExamsCache); renderGrids(); renderStudentExamAlert(); } }).catch(() => {});
 }
 
 function enterTeacherUI() {
@@ -3416,10 +3569,10 @@ function renderCePublished(list) {
  if (!arr.length) { box.innerHTML = ''; return; }
  box.innerHTML = `<div style="font-family:Cairo,sans-serif;font-weight:800;font-size:.86rem;color:var(--q);margin-bottom:6px">📋 الاختبارات المنشورة للطلاب (${arr.length}):</div>` +
   arr.map(ex => `<div class="mkey" style="margin:5px 0;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-   <div><b>${ex.title}</b> <span class="hint">(${ex.q.length} أسئلة • ${ex.group || 'كل الطلاب'}${ex.durationMin ? ' • ⏱️ ' + ex.durationMin + ' د' : ''}${ex.deadline ? ' • حتى ' + ex.deadline.replace('T',' ') : ''})</span></div>
+   <div><b>${ex.title}</b>${ex.deadline && new Date() > new Date(ex.deadline) ? ' <span class="st-badge off">⛔ انتهى موعده — عدّل الوقت</span>' : ''} <span class="hint">(${ex.q.length} أسئلة • ${ex.group || 'كل الطلاب'}${ex.durationMin ? ' • ⏱️ ' + ex.durationMin + ' د' : ''}${ex.deadline ? ' • حتى ' + ex.deadline.replace('T',' ') : ''})</span></div>
    <div class="act-row">
     <button class="act-btn" data-edce="${ex.id}" type="button">⏱️ تعديل الوقت</button>
-    <button class="act-btn wa" data-wace="${ex.id}" type="button">📋 إشعار واتساب</button>
+    <button class="act-btn wa" data-wace="${ex.id}" type="button">📲 إرسال واتساب</button>
     <button class="act-btn del" data-delce="${ex.id}" type="button">🗑️ حذف</button>
    </div>
   </div>`).join('');
@@ -3449,9 +3602,7 @@ function renderCePublished(list) {
  }));
  box.querySelectorAll('[data-wace]').forEach(b => b.addEventListener('click', () => {
   const ex = arr.find(x => x.id === b.dataset.wace); if (!ex) return;
-  const link = (session && session.appUrl && session.appUrl.startsWith('http')) ? session.appUrl : '(رابط التطبيق)';
-  const msg = `📢 إشعار اختبار جديد في «اللسان الفصيح»:\nالعنوان: ${ex.title}\nعدد الأسئلة: ${ex.q.length}${ex.durationMin ? '\nالمدة: ' + ex.durationMin + ' دقيقة' : ''}${ex.deadline ? '\nمتاح حتى: ' + ex.deadline.replace('T', ' ') : ''}\nادخل من هنا: ${link}`;
-  copyTextSafe(msg);
+  tOpenWhatsApp(ceWaMsg(ex));
  }));
  box.querySelectorAll('[data-delce]').forEach(b => b.addEventListener('click', async () => {
   const r = await smartApi({ action: 'delete_custom_exam', tCode: session.code, tPin: session.pin, examId: b.dataset.delce });
@@ -3511,16 +3662,18 @@ $('#cePublishBtn')?.addEventListener('click', async () => {
  if (!ceDraftQ.length) { toast('أضف سؤالًا واحدًا على الأقل أو اسحب أسئلة الباب'); return; }
  const dur = parseInt($('#ceDuration')?.value || '0', 10) || 0;
  const dl = $('#ceDeadline')?.value || '';
+ if (dl && new Date(dl) <= new Date()) { toast('⛔ آخر موعد المختار قد مضى — اختر موعدًا لاحقًا أو اتركه فارغًا'); return; }
  const exObj = { id: 'ce_' + Date.now(), title, chapId: $('#ceChap').value || '', group: $('#ceGroup').value.trim(), durationMin: dur, deadline: dl, q: ceDraftQ.slice() };
  $('#cePublishBtn').disabled = true;
  const r = await smartApi({ action: 'save_custom_exam', tCode: session.code, tPin: session.pin, exam: exObj });
  $('#cePublishBtn').disabled = false;
  if (r && r.ok) {
-  customExamsCache.unshift(exObj);
+  if (!customExamsCache.some(x => x.id === exObj.id)) customExamsCache.unshift(exObj);
   store.set('custom_exams_cache', customExamsCache);
   ceDraftQ = []; $('#ceTitle').value = ''; $('#ceGroup').value = ''; if($('#ceDuration'))$('#ceDuration').value=''; if($('#ceDeadline'))$('#ceDeadline').value='';
   renderCeDraft(); renderCePublished(customExamsCache);
   toast('🚀 تم نشر الاختبار للطلاب!');
+  tShareSheet('🚀 تم نشر الاختبار — أرسل الإشعار لطلابك', ceWaMsg(exObj));
  } else toast('تعذّر نشر الاختبار');
 });
 
